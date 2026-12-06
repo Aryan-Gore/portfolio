@@ -2137,3 +2137,134 @@ transform:rotate(360deg);
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
   }
+
+
+  /* two-column hero (overrides the fixed 800px width / 100px margin) */
+  .hero-content{
+    display:grid;
+    grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+    align-items:center;
+    gap:60px;
+    width:100%;
+  }
+  .hero-text{margin:0;width:100%;max-width:640px;position:relative;z-index:1}
+  .hero{overflow-x:clip}
+  .hero-title{font-size:clamp(2.2rem,3.6vw,3.5rem)}
+
+  /* NOTE: if you pasted my earlier version of these rules into style.css,
+     delete that whole old block (from "/* right side */" to the end) first. */
+
+  /* right side: 3 x 3 grid, boxes are 150px max and shrink to fit */
+  .hero-visual{display:flex;justify-content:center;align-items:center;width:100%}
+  .tech-field{
+    --gap:16px;
+    --cell:calc((100cqw + var(--gap)) / 3);   /* box + gap */
+    position:relative;
+    container-type:inline-size;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,150px));
+    gap:var(--gap);
+    justify-content:center;
+    width:100%;
+    max-width:482px;
+  }
+
+  /* Background grid lines: run in the gaps between boxes, continue one cell
+     past the boxes on every side, and fade to transparent at the ends. */
+  .tech-field::before{
+    content:"";
+    position:absolute;
+    inset:calc(var(--cell) * -1);
+    z-index:0;
+    pointer-events:none;
+    background-image:
+      linear-gradient(to right,  rgba(255,255,255,.22) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,.22) 1px, transparent 1px);
+    background-size:var(--cell) var(--cell);
+    background-position:calc(var(--cell) - var(--gap) / 2) calc(var(--cell) - var(--gap) / 2);
+    -webkit-mask-image:
+      linear-gradient(to right,  transparent, #000 22%, #000 78%, transparent),
+      linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+    -webkit-mask-composite:source-in;
+    mask-image:
+      linear-gradient(to right,  transparent, #000 22%, #000 78%, transparent),
+      linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+    mask-composite:intersect;
+  }
+
+  .tech-box{
+    position:relative;
+    z-index:1;
+    width:100%;
+    height:auto;
+    aspect-ratio:1/1;
+    perspective:800px;
+    cursor:pointer;
+    opacity:0;
+    animation:techIn .6s ease forwards;
+    animation-delay:var(--in,0s);
+  }
+  @keyframes techIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .tech-inner{
+    position:absolute;
+    inset:0;
+    transform-style:preserve-3d;
+    transition:transform .6s cubic-bezier(.4,.2,.2,1);
+  }
+  .tech-box:hover .tech-inner,
+  .tech-box.flipped .tech-inner{transform:rotateY(180deg)}
+
+  .tech-face{
+    position:absolute;
+    inset:0;
+    border-radius:16px;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-sizing:border-box;
+  }
+
+  /* front: borderless soft tile */
+  .tech-front{
+    background:linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+    border:none;
+    box-shadow:none;
+    color:rgba(255,255,255,.85);
+    font:600 28px/1 ui-monospace,Menlo,Consolas,monospace;
+    transition:background .3s;
+  }
+  .tech-box:hover .tech-front{
+    background:linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.07));
+    box-shadow:none;
+  }
+
+  /* back: light tile so any logo colour is visible */
+  .tech-back{
+    transform:rotateY(180deg);
+    background:rgba(255,255,255,.95);
+    border:none;
+    box-shadow:0 0 24px rgba(255,255,255,.3);
+    flex-direction:column;
+    gap:10px;
+  }
+  .tech-back img{width:52%;height:52%;object-fit:contain;pointer-events:none}
+  .tech-name{font:600 13px/1 system-ui,sans-serif;color:#111;text-align:center}
+
+  /* tablet / mobile: stack, centre the grid under the text */
+  @media (max-width:1024px){
+    .hero-content{grid-template-columns:1fr;gap:50px}
+    .hero-text{margin:0 auto}
+  }
+  @media (max-width:480px){
+    .tech-field{--gap:10px}
+    .tech-front{font-size:20px}
+    .tech-back{gap:6px}
+    .tech-name{font-size:11px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .tech-box{animation:none;opacity:1}
+  }
