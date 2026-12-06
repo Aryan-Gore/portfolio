@@ -2139,6 +2139,21 @@ transform:rotate(360deg);
   }
 
 
+   /* ---- preview-only basics ---- */
+  body{margin:0;background:#0b0f19;color:#fff;font-family:system-ui,sans-serif}
+  .container{max-width:1200px;margin:0 auto;padding:0 24px}
+  .hero{min-height:100vh;display:flex;align-items:center}
+  .greeting{font-size:1.1rem;opacity:.85}
+  .hero-title{font-size:clamp(2rem,5vw,3.6rem);margin:.3em 0}
+  .hero-quote{max-width:480px;opacity:.8;line-height:1.6}
+  .hero-buttons{margin:24px 0}
+  .glow-genz-button{display:inline-block;padding:12px 26px;border-radius:999px;border:1px solid #fff;color:#fff;text-decoration:none}
+  .hero-social{display:flex;gap:16px}
+  .social-icon{color:#fff;opacity:.85}
+  .social-icon:hover{opacity:1}
+
+  /* ---- PASTE FROM HERE ---- */
+
   /* two-column hero (overrides the fixed 800px width / 100px margin) */
   .hero-content{
     display:grid;
@@ -2159,6 +2174,8 @@ transform:rotate(360deg);
   .tech-field{
     --gap:16px;
     --cell:calc((100cqw + var(--gap)) / 3);   /* box + gap */
+    --fade-x:linear-gradient(to right,  transparent, #000 22%, #000 78%, transparent);
+    --fade-y:linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
     position:relative;
     container-type:inline-size;
     display:grid;
@@ -2169,27 +2186,40 @@ transform:rotate(360deg);
     max-width:482px;
   }
 
-  /* Background grid lines: run in the gaps between boxes, continue one cell
-     past the boxes on every side, and fade to transparent at the ends. */
-  .tech-field::before{
+  /* Grid lines in the gaps, one cell past the boxes, fading out at the ends */
+  .tech-field::before,
+  .tech-field::after{
     content:"";
     position:absolute;
     inset:calc(var(--cell) * -1);
     z-index:0;
     pointer-events:none;
-    background-image:
-      linear-gradient(to right,  rgba(255,255,255,.22) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255,255,255,.22) 1px, transparent 1px);
     background-size:var(--cell) var(--cell);
     background-position:calc(var(--cell) - var(--gap) / 2) calc(var(--cell) - var(--gap) / 2);
-    -webkit-mask-image:
-      linear-gradient(to right,  transparent, #000 22%, #000 78%, transparent),
-      linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+  }
+  /* faint base grid */
+  .tech-field::before{
+    background-image:
+      linear-gradient(to right,  rgba(255,255,255,.2) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,.2) 1px, transparent 1px);
+    -webkit-mask-image:var(--fade-x), var(--fade-y);
     -webkit-mask-composite:source-in;
-    mask-image:
-      linear-gradient(to right,  transparent, #000 22%, #000 78%, transparent),
-      linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+    mask-image:var(--fade-x), var(--fade-y);
     mask-composite:intersect;
+  }
+  /* bright grid, only visible in a soft circle around the cursor (--mx / --my set by JS) */
+  .tech-field::after{
+    background-image:
+      linear-gradient(to right,  rgba(255,255,255,.85) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,.85) 1px, transparent 1px);
+    -webkit-mask-image:
+      radial-gradient(circle 170px at calc(var(--mx, -999px) + var(--cell)) calc(var(--my, -999px) + var(--cell)), #000, transparent),
+      var(--fade-x), var(--fade-y);
+    -webkit-mask-composite:source-in, source-in, source-in;
+    mask-image:
+      radial-gradient(circle 170px at calc(var(--mx, -999px) + var(--cell)) calc(var(--my, -999px) + var(--cell)), #000, transparent),
+      var(--fade-x), var(--fade-y);
+    mask-composite:intersect, intersect, intersect;
   }
 
   .tech-box{
@@ -2203,8 +2233,9 @@ transform:rotate(360deg);
     opacity:0;
     animation:techIn .6s ease forwards;
     animation-delay:var(--in,0s);
+    transition:transform .18s ease-out;     /* tilt (set by JS) */
   }
-  @keyframes techIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes techIn{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
 
   .tech-inner{
     position:absolute;
@@ -2219,6 +2250,7 @@ transform:rotate(360deg);
     position:absolute;
     inset:0;
     border-radius:16px;
+    overflow:hidden;
     backface-visibility:hidden;
     -webkit-backface-visibility:hidden;
     display:flex;
@@ -2227,21 +2259,28 @@ transform:rotate(360deg);
     box-sizing:border-box;
   }
 
-  /* front: borderless soft tile */
+  /* front: borderless soft tile, white-toned logo, light that follows the cursor */
   .tech-front{
-    background:linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+    background:
+      radial-gradient(circle at var(--tx, 50%) var(--ty, 50%), rgba(255,255,255,var(--ta, 0)), transparent 70%),
+      linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
     border:none;
     box-shadow:none;
-    color:rgba(255,255,255,.85);
-    font:600 28px/1 ui-monospace,Menlo,Consolas,monospace;
-    transition:background .3s;
   }
-  .tech-box:hover .tech-front{
-    background:linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.07));
-    box-shadow:none;
+  .tech-box:hover .tech-front{box-shadow:none}
+  .tech-front img{
+    width:44%;
+    height:44%;
+    object-fit:contain;
+    pointer-events:none;
+    filter:brightness(0) invert(1);          /* any logo -> white silhouette */
+    opacity:.5;
+    transition:opacity .3s;
   }
+  .tech-box:hover .tech-front img{opacity:.9}
+  .tech-front img.swap{opacity:0}
 
-  /* back: light tile so any logo colour is visible */
+  /* back: light tile with the full-colour logo + name, and a shine sweep */
   .tech-back{
     transform:rotateY(180deg);
     background:rgba(255,255,255,.95);
@@ -2252,6 +2291,17 @@ transform:rotate(360deg);
   }
   .tech-back img{width:52%;height:52%;object-fit:contain;pointer-events:none}
   .tech-name{font:600 13px/1 system-ui,sans-serif;color:#111;text-align:center}
+  .tech-back::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:linear-gradient(115deg, transparent 38%, rgba(0,0,0,.10) 50%, transparent 62%);
+    transform:translateX(-110%);
+  }
+  .tech-box:hover .tech-back::after,
+  .tech-box.flipped .tech-back::after{animation:techShine .9s ease .35s 1 both}
+  @keyframes techShine{to{transform:translateX(110%)}}
 
   /* tablet / mobile: stack, centre the grid under the text */
   @media (max-width:1024px){
@@ -2260,11 +2310,11 @@ transform:rotate(360deg);
   }
   @media (max-width:480px){
     .tech-field{--gap:10px}
-    .tech-front{font-size:20px}
     .tech-back{gap:6px}
     .tech-name{font-size:11px}
   }
 
   @media (prefers-reduced-motion:reduce){
-    .tech-box{animation:none;opacity:1}
+    .tech-box{animation:none;opacity:1;transition:none}
+    .tech-back::after{display:none}
   }
