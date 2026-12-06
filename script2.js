@@ -331,3 +331,83 @@ document.getElementById('allCertsModal').addEventListener('click', function(e) {
         });
     }
 });
+
+
+(function () {
+  const DEVICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/';
+  const dev = (slug) => `${DEVICON}${slug}/${slug}-original.svg`;
+
+  // Add / remove techs here. name = hover label, src = logo image.
+  const techs = [
+    { name: 'Java',         src: dev('java') },
+    { name: 'Python',       src: dev('python') },
+    { name: 'JavaScript',   src: dev('javascript') },
+    { name: 'HTML5',        src: dev('html5') },
+    { name: 'CSS3',         src: dev('css3') },
+    { name: 'C',            src: dev('c') },
+    { name: 'C++',          src: dev('cplusplus') },
+    { name: 'React',        src: dev('react') },
+    { name: 'Node.js',      src: dev('nodejs') },
+    { name: 'MySQL',        src: dev('mysql') },
+    { name: 'MongoDB',      src: dev('mongodb') },
+    { name: 'Git',          src: dev('git') },
+    { name: 'Pandas',       src: dev('pandas') },
+    { name: 'NumPy',        src: dev('numpy') },
+    { name: 'Matplotlib',   src: dev('matplotlib') },
+    { name: 'scikit-learn', src: dev('scikitlearn') },
+    { name: 'TensorFlow',   src: dev('tensorflow') },
+    { name: 'Jupyter',      src: dev('jupyter') },
+    { name: 'Power BI',     src: 'https://cdn.simpleicons.org/powerbi/F2C811' },
+    { name: 'Bootstrap',    src: dev('bootstrap') },
+    { name: 'Tailwind CSS', src: dev('tailwindcss') },
+    { name: 'Firebase',     src: dev('firebase') }
+  ];
+
+  const field = document.getElementById('techField');
+  if (!field) return;
+
+  const rand = (min, max) => min + Math.random() * (max - min);
+  const shuffle = (arr) => {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
+
+  // 3 columns x 4 rows on desktop (12 boxes), 2 columns x 3 rows on small phones
+  function build() {
+    field.innerHTML = '';
+    const small = window.innerWidth <= 420;
+    const cols = small ? 2 : 3;
+    const rows = small ? 3 : 4;
+    field.style.setProperty('--cols', cols);
+
+    shuffle(techs.slice()).slice(0, cols * rows).forEach((tech, i) => {
+      const box = document.createElement('div');
+      box.className = 'tech-box';
+      box.dataset.name = tech.name;
+      box.style.cssText =
+        `--dur:${rand(4, 8).toFixed(2)}s;--delay:${rand(0, 3).toFixed(2)}s;--in:${(i * 0.05).toFixed(2)}s;`;
+
+      box.innerHTML =
+        '<div class="tech-inner">' +
+          '<div class="tech-face tech-front">&lt;/&gt;</div>' +
+          `<div class="tech-face tech-back"><img src="${tech.src}" alt="${tech.name}" loading="lazy"><span class="tech-name">${tech.name}</span></div>` +
+        '</div>';
+
+      // tap to flip on touch devices
+      box.addEventListener('click', () => box.classList.toggle('flipped'));
+      field.appendChild(box);
+    });
+  }
+
+  build();
+
+  // rebuild only when crossing the small-phone breakpoint
+  let wasSmall = window.innerWidth <= 420;
+  window.addEventListener('resize', () => {
+    const nowSmall = window.innerWidth <= 420;
+    if (nowSmall !== wasSmall) { wasSmall = nowSmall; build(); }
+  });
+})();
