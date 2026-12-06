@@ -331,3 +331,86 @@ document.getElementById('allCertsModal').addEventListener('click', function(e) {
         });
     }
 });
+
+
+
+(function () {
+  const DEVICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/';
+  const dev = (slug) => `${DEVICON}${slug}/${slug}-original.svg`;
+
+  // The first 9 are shown (3 x 3). The rest slowly swap in over time.
+  // Add / remove techs here. name = label on the back, src = logo image.
+  const techs = [
+    { name: 'Java',         src: dev('java') },
+    { name: 'Python',       src: dev('python') },
+    { name: 'JavaScript',   src: dev('javascript') },
+    { name: 'HTML5',        src: dev('html5') },
+    { name: 'CSS3',         src: dev('css3') },
+    { name: 'React',        src: dev('react') },
+    { name: 'Pandas',       src: dev('pandas') },
+    { name: 'MySQL',        src: dev('mysql') },
+    { name: 'Power BI',     src: 'https://cdn.simpleicons.org/powerbi/F2C811' },
+    // --- swap-in pool ---
+    { name: 'NumPy',        src: dev('numpy') },
+    { name: 'Matplotlib',   src: dev('matplotlib') },
+    { name: 'scikit-learn', src: dev('scikitlearn') },
+    { name: 'TensorFlow',   src: dev('tensorflow') },
+    { name: 'Jupyter',      src: dev('jupyter') },
+    { name: 'C',            src: dev('c') },
+    { name: 'C++',          src: dev('cplusplus') },
+    { name: 'Node.js',      src: dev('nodejs') },
+    { name: 'MongoDB',      src: dev('mongodb') },
+    { name: 'Git',          src: dev('git') },
+    { name: 'Bootstrap',    src: dev('bootstrap') },
+    { name: 'Tailwind CSS', src: dev('tailwindcss') },
+    { name: 'Firebase',     src: dev('firebase') }
+  ];
+
+  const COUNT = 9;
+  const SWAP_EVERY_MS = 3500;
+
+  const field = document.getElementById('techField');
+  if (!field) return;
+
+  const shown = techs.slice(0, COUNT);
+  const pool  = techs.slice(COUNT);
+
+  function setTech(box, tech) {
+    box._tech = tech;
+    box.dataset.name = tech.name;
+    const img = box.querySelector('img');
+    img.src = tech.src;
+    img.alt = tech.name;
+    box.querySelector('.tech-name').textContent = tech.name;
+  }
+
+  shown.forEach((tech, i) => {
+    const box = document.createElement('div');
+    box.className = 'tech-box';
+    box.style.setProperty('--in', (i * 0.06).toFixed(2) + 's');
+    box.innerHTML =
+      '<div class="tech-inner">' +
+        '<div class="tech-face tech-front">&lt;/&gt;</div>' +
+        '<div class="tech-face tech-back"><img alt="" loading="lazy"><span class="tech-name"></span></div>' +
+      '</div>';
+    setTech(box, tech);
+
+    // tap to flip on touch devices
+    box.addEventListener('click', () => box.classList.toggle('flipped'));
+    field.appendChild(box);
+  });
+
+  // Every few seconds, quietly swap the logo behind one face-up box,
+  // so all techs get shown without making the grid bigger.
+  if (pool.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setInterval(() => {
+      const idle = [...field.children].filter(
+        (b) => !b.matches(':hover') && !b.classList.contains('flipped')
+      );
+      if (!idle.length) return;
+      const box = idle[Math.floor(Math.random() * idle.length)];
+      pool.push(box._tech);
+      setTech(box, pool.shift());
+    }, SWAP_EVERY_MS);
+  }
+})();
