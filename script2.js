@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener('DOMContentLoaded', function() {
 
     // ---------- INIT EMAILJS ----------
-    emailjs.init("NGb5stxE4EtCb-XfF"); // ✅ Public Key
+    emailjs.init("NGb5stxE4EtCb-XfF"); 
 
     // ---------- INIT FEATURES ----------
     initNavbar();
