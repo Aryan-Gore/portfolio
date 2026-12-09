@@ -2152,7 +2152,7 @@ transform:rotate(360deg);
   .social-icon{color:#fff;opacity:.85}
   .social-icon:hover{opacity:1}
 
-  /* ---- PASTE FROM HERE ---- */
+ 
 
   /* two-column hero (overrides the fixed 800px width / 100px margin) */
   .hero-content{
@@ -2166,10 +2166,7 @@ transform:rotate(360deg);
   .hero{overflow-x:clip}
   .hero-title{font-size:clamp(2.2rem,3.6vw,3.5rem)}
 
-  /* NOTE: if you pasted my earlier version of these rules into style.css,
-     delete that whole old block (from "/* right side */" to the end) first. */
-
-  /* right side: 3 x 3 grid, boxes are 150px max and shrink to fit */
+  
   .hero-visual{display:flex;justify-content:center;align-items:center;width:100%}
   .tech-field{
     --gap:16px;
@@ -2275,7 +2272,7 @@ transform:rotate(360deg);
     pointer-events:none;
     filter:brightness(0) invert(1);          /* any logo -> white silhouette */
     opacity:.5;
-    transition:opacity .3s;
+    transition:opacity 0.3s;
   }
   .tech-box:hover .tech-front img{opacity:.9}
   .tech-front img.swap{opacity:0}
